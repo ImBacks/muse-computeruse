@@ -1,0 +1,28 @@
+# Secrets & local runtime configs (NEVER commit)
+bridge_key.txt
+flaui_bridge_key
+tunnel.env
+ssh_config_*
+!*.example
+
+# Large upstream binary (download from GitHub Releases)
+FlaUI.Mcp.exe
+*.zip
+
+# Runtime logs, PIDs, backups & screenshots
+*.log
+*.log.*
+*.pid
+*.bak
+*.bak.*
+test.out
+test.err
+/tmp/
+
+# Python environments & caches
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db

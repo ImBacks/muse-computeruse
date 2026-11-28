@@ -1,0 +1,11 @@
+# Copy to ssh_config_<PC名> and replace placeholders.
+# Remove ProxyCommand if your VM can reach the tailnet directly.
+Host <PC名>
+  HostName <目标PC的Tailscale地址>
+  User <用户名>
+  IdentityFile ~/.ssh/<PC名>_bridge
+  UserKnownHostsFile ~/.ssh/known_hosts
+  StrictHostKeyChecking accept-new
+  BatchMode yes
+  ConnectTimeout 15
+  ProxyCommand nc -X connect -x <代理地址:端口> %h %p
