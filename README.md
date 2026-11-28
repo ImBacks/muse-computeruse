@@ -6,7 +6,7 @@
 
 # Muse Computer Use
 
-**语义树优先、多屏原位唤醒的云端 AI 远程 Windows 操控方案**
+**专为 Muse 打造的语义树优先、多屏原位唤醒 Windows 远程操控方案**
 
 <p>
   <a href="docs/COMPLETE_GUIDE.md"><img src="https://img.shields.io/badge/Bridge-v2.1-2563EB?style=for-the-badge&logo=python&logoColor=white" alt="Bridge v2.1" /></a>
@@ -30,7 +30,7 @@
 
 ---
 
-> **一句话定位**：让云端智能体（如 Muse）经由 **Tailscale + 自愈 SSH 隧道 → 本机交互会话桥（`bridge.py v2.1`）→ FlaUI-MCP**，以 **3 秒一轮**的节奏稳定操控本地 Windows 电脑——平时走 **Windows UI Automation 语义树 + 批量动作**，遇到微信等自绘界面自动切 **40 KB 压缩 JPEG 视觉兜底**，并原生支持 **双屏混合 DPI 原位还原**。
+> **一句话定位**：专为 **Muse** 打造的本地 Windows 电脑操控套件——让 **Muse** 经由 **Tailscale + 自愈 SSH 隧道 → 本机交互会话桥（`bridge.py v2.1`）→ FlaUI-MCP**，以 **3 秒一轮**的节奏稳定操控你的本地 Windows 电脑：平时走 **Windows UI Automation 语义树 + 批量动作**，遇到微信等自绘界面自动切 **40 KB 压缩 JPEG 视觉兜底**，并原生支持 **双屏混合 DPI 原位还原**。
 
 <br />
 
@@ -118,7 +118,7 @@ flowchart LR
 
 ## 多屏与防呆操作逻辑
 
-为了让大模型真正“不犯蠢、不重复点击”，仓库把实战验证过的操作纪律同时写进了 **执行库（`vm-client/flaui_session.py`）** 和 **完整手册（`docs/COMPLETE_GUIDE.md`）**：
+为了让 **Muse** 真正“不犯蠢、不重复点击”，仓库把实战验证过的操作纪律同时写进了 **执行库（`vm-client/flaui_session.py`）** 和 **完整手册（`docs/COMPLETE_GUIDE.md`）**：
 
 1. **动作优先级金字塔（能不点 GUI 绝不点 GUI）**
    - 读写/搜索文件 → 走 SSH 或文件通道，禁止翻资源管理器；
@@ -156,7 +156,7 @@ flowchart LR
 
 ### 路线 A：冷启动（推荐 · 让本地智能体先配 PC，Muse 后接管）
 
-如果你的云端 Muse 尚未加入 Tailscale 或无法直接下载 GitHub 发布包：
+如果你的 Muse 尚未加入 Tailscale 或无法直接下载 GitHub 发布包：
 1. 在 Muse 侧生成专用 SSH 密钥对，拿到公钥；
 2. 打开 [`docs/COMPLETE_GUIDE.md`](docs/COMPLETE_GUIDE.md) 第 4 节「**阶段 0：冷启动分支**」，替换尖括号占位符后将提示词投喂给 PC 本地智能体自动配置；
 3. 将生成的 `bridge_key.txt` 通过安全录入交给 Muse 写入 `flaui_bridge_key`（权限 `600`），跑第 10 节验收清单即可。
@@ -175,7 +175,7 @@ flowchart LR
    schtasks /run /tn "flaui-mcp-bridge"
    ```
 
-#### 2. 云端 Muse VM 侧
+#### 2. Muse VM 侧
 1. 复制 `vm-client/` 到 `~/workspace/mcp-client/`，创建 venv 并安装 `httpx`；
 2. 基于 `tunnel.env.example` 创建 `tunnel.env`（`chmod 600`），写入桥密钥到 `flaui_bridge_key`（`chmod 600`）；
 3. 直接验证（客户端会自动按需拉起 SSH 隧道）：
