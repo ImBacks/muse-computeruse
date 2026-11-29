@@ -165,15 +165,16 @@ flowchart LR
 
 #### 1. 目标 Windows PC 侧（交互会话）
 1. 安装 **Tailscale**、启用 **OpenSSH Server**（开启 `AllowTcpForwarding yes`、关闭密码登录、并将默认防火墙规则 `OpenSSH-Server-In-TCP` 的 `RemoteAddress` 收紧为 `100.64.0.0/10`）、安装 **uv**（`uv python install 3.12`）。
-2. 从 [`starpia-forge/FlaUI-MCP` Releases](https://github.com/starpia-forge/FlaUI-MCP/releases) 下载 `v1.5.0` win-x64 自包含版，将 `FlaUI.Mcp.exe` 与本仓库 `pc-bridge/` 下的 `bridge.py`、`start-bridge.cmd` 放入 `%USERPROFILE%\FlaUI-MCP\`，并在同目录生成 48 位随机密钥 `bridge_key.txt`：
+2. 从 [`starpia-forge/FlaUI-MCP` Releases](https://github.com/starpia-forge/FlaUI-MCP/releases) 下载 `v1.5.0` win-x64 自包含版，将 `FlaUI.Mcp.exe` 与本仓库 `pc-bridge/` 下的 `bridge.py`、`start-bridge.cmd`、`run-hidden.vbs` 放入 `%USERPROFILE%\FlaUI-MCP\`，并在同目录生成 48 位随机密钥 `bridge_key.txt`：
    ```powershell
    python -c "import secrets; print(secrets.token_hex(24))" > $env:USERPROFILE\FlaUI-MCP\bridge_key.txt
    ```
 3. 创建交互式登录计划任务并启动：
    ```powershell
-   schtasks /create /tn "flaui-mcp-bridge" /tr "%USERPROFILE%\FlaUI-MCP\start-bridge.cmd" /sc onlogon /ru <用户名> /it /f
+   schtasks /create /tn "flaui-mcp-bridge" /tr "wscript.exe %USERPROFILE%\FlaUI-MCP\run-hidden.vbs" /sc onlogon /ru <用户名> /it /f
    schtasks /run /tn "flaui-mcp-bridge"
    ```
+   > 计划任务经 `run-hidden.vbs` 以隐藏窗口方式拉起 `start-bridge.cmd`：桥在后台静默运行，桌面上不会出现常驻终端窗口。
 
 #### 2. Muse VM 侧
 1. 复制 `vm-client/` 到 `~/workspace/mcp-client/`，创建 venv 并安装 `httpx`；
@@ -197,6 +198,19 @@ flowchart LR
 
 ---
 
+## 可选：在 Muse 中添加连接检查面板
+
+部署跑通后，可以让 Muse 帮你建一个**连接检查面板**（Muse 的 Space 页面），把整条链路的健康状态变成一眼可见的仪表盘：
+
+- **每次打开面板自动全检**：桥的 `/health`、SSH 隧道连通性、文件连接，以及你依赖的其他服务（如模型网关、邮箱等连接器），逐项实测，而不是只看配置写没写；
+- **逐项呈现**：每条连接一个状态点（正常 / 注意 / 异常）、一句人话详情（如「ready · v2.1 · 39 个工具」「密钥将在 27 天后到期」）、本次耗时与上次检查时间；异常时给出具体故障原因（如「隧道假活」「桥未运行」），而不是一个笼统的红叉；
+- **检查期间不空白**：先展示上次结果，后台检查跑完自动刷新；另有「重新检查」按钮可随时手动再测，短时间内重复打开会自动去重，不重复发起；
+- **零额外守护进程**：检查只在打开面板时由 Muse 的后台任务执行，平时不轮询、不耗配额。
+
+链路出问题时先看面板：哪一层红了，就按完整手册第 9 节的排障顺序处理哪一层，省去逐层手测的时间。
+
+---
+
 ## 仓库结构
 
 ```text
@@ -211,7 +225,8 @@ muse-computeruse/
 │   └── COMPLETE_GUIDE.md            # 自包含部署、操作宪法、排障与端到端验收全手册
 ├── pc-bridge/
 │   ├── bridge.py                    # Windows 交互会话 stdio->HTTP 桥 (v2.1, 纯标准库)
-│   └── start-bridge.cmd             # 防 junction 报错启动脚本 (独立 bridge-stderr.log)
+│   ├── start-bridge.cmd             # 防 junction 报错启动脚本 (独立 bridge-stderr.log)
+│   └── run-hidden.vbs               # 静默启动器 (计划任务经它隐藏拉起 .cmd，桌面无终端窗口)
 ├── vm-client/
 │   ├── flaui_call.py                # 极简客户端 (内置隧道自愈、假活 --force、截图自动落盘)
 │   ├── flaui_session.py             # 会话执行库 (树解析、三元组锚点、核对门、弹窗 ref 支持)
