@@ -16,6 +16,8 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-141F33?style=for-the-badge" alt="MIT License" /></a>
 </p>
 
+[![M8ven Score](https://m8ven.ai/badge/mcp/trrrrrryg-muse-computeruse-njtfd9?v=e0032f941b1aee06119a675918e962be)](https://m8ven.ai/mcp/trrrrrryg-muse-computeruse-njtfd9?s=readme)
+
 <p>
   <a href="#为什么换掉截图坐标路线">设计动机</a> ·
   <a href="#系统架构与核心原理">系统架构</a> ·
